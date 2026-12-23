@@ -1,0 +1,58 @@
+From c02db609a996dd43445df8a64cdc41c030720efb Mon Sep 17 00:00:00 2001
+From: test <test@localhost>
+Date: Wed, 23 Dec 2026 11:52:04 +0100
+Subject: [PATCH 14/14] media: ipu6: drop v4l2_subdev_client_info for 7.3
+
+---
+ drivers/media/pci/intel/ipu6/ipu6-isys-csi2.c   | 2 --
+ drivers/media/pci/intel/ipu6/ipu6-isys-subdev.c | 1 -
+ drivers/media/pci/intel/ipu6/ipu6-isys-subdev.h | 1 -
+ 3 files changed, 4 deletions(-)
+
+diff --git a/drivers/media/pci/intel/ipu6/ipu6-isys-csi2.c b/drivers/media/pci/intel/ipu6/ipu6-isys-csi2.c
+index d9c3d3577..7e84f587b 100644
+--- a/drivers/media/pci/intel/ipu6/ipu6-isys-csi2.c
++++ b/drivers/media/pci/intel/ipu6/ipu6-isys-csi2.c
+@@ -874,7 +874,6 @@ static int ipu6_isys_csi2_disable_streams(struct v4l2_subdev *sd,
+ }
+ 
+ static int ipu6_isys_csi2_set_sel(struct v4l2_subdev *sd,
+-				  const struct v4l2_subdev_client_info *ci,
+ 				  struct v4l2_subdev_state *state,
+ 				  struct v4l2_subdev_selection *sel)
+ {
+@@ -926,7 +925,6 @@ static int ipu6_isys_csi2_set_sel(struct v4l2_subdev *sd,
+ }
+ 
+ static int ipu6_isys_csi2_get_sel(struct v4l2_subdev *sd,
+-				  const struct v4l2_subdev_client_info *ci,
+ 				  struct v4l2_subdev_state *state,
+ 				  struct v4l2_subdev_selection *sel)
+ {
+diff --git a/drivers/media/pci/intel/ipu6/ipu6-isys-subdev.c b/drivers/media/pci/intel/ipu6/ipu6-isys-subdev.c
+index 60070842e..11b53f0cf 100644
+--- a/drivers/media/pci/intel/ipu6/ipu6-isys-subdev.c
++++ b/drivers/media/pci/intel/ipu6/ipu6-isys-subdev.c
+@@ -160,7 +160,6 @@ u32 ipu6_isys_convert_bayer_order(u32 code, int x, int y)
+ }
+ 
+ int ipu6_isys_subdev_set_fmt(struct v4l2_subdev *sd,
+-			     const struct v4l2_subdev_client_info *ci,
+ 			     struct v4l2_subdev_state *state,
+ 			     struct v4l2_subdev_format *format)
+ {
+diff --git a/drivers/media/pci/intel/ipu6/ipu6-isys-subdev.h b/drivers/media/pci/intel/ipu6/ipu6-isys-subdev.h
+index b892d9699..c5237ab68 100644
+--- a/drivers/media/pci/intel/ipu6/ipu6-isys-subdev.h
++++ b/drivers/media/pci/intel/ipu6/ipu6-isys-subdev.h
+@@ -31,7 +31,6 @@ bool ipu6_isys_is_bayer_format(u32 code);
+ u32 ipu6_isys_convert_bayer_order(u32 code, int x, int y);
+ 
+ int ipu6_isys_subdev_set_fmt(struct v4l2_subdev *sd,
+-			     const struct v4l2_subdev_client_info *ci,
+ 			     struct v4l2_subdev_state *state,
+ 			     struct v4l2_subdev_format *fmt);
+ int ipu6_isys_subdev_enum_mbus_code(struct v4l2_subdev *sd,
+-- 
+2.56.1
+
