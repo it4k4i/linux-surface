@@ -1,0 +1,63 @@
+name: SP7 Kamera-Kernel
+
+# Nur von Hand: neuester linux-surface-Stand plus die Kamera-Aenderungen aus dem Zweig sp7-kamera
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FEDORA: 45
+
+jobs:
+  build:
+    name: Build Kernel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Neuesten linux-surface-Stand holen
+        uses: actions/checkout@v7
+        with:
+          repository: linux-surface/linux-surface
+          ref: master
+
+      - name: Kamera-Dateien holen
+        uses: actions/checkout@v7
+        with:
+          ref: sp7-kamera
+          path: _cam
+
+      - name: Kamera-Dateien einsetzen
+        run: |
+          set -euo pipefail
+          k=pkg/fedora/kernel-surface
+          cp _cam/$k/patches/1[0-9][0-9][0-9]-*.patch $k/patches/
+          cp _cam/$k/configs/sp7-camera.config $k/configs/
+          cp _cam/pkg/keys/surface.crt pkg/keys/surface.crt
+          sed -i 's/^PACKAGE_RELEASE = "\(.*\)"$/PACKAGE_RELEASE = "\1.cam"/' $k/build-linux-surface.py
+          grep -E '^PACKAGE_(TAG|RELEASE) ' $k/build-linux-surface.py
+          grep -q '^PACKAGE_RELEASE = ".*\.cam"$' $k/build-linux-surface.py
+          rm -rf _cam
+
+      - name: Initialize containers
+        run: bash ./.github/scripts/container/create.sh registry.fedoraproject.org/fedora:${{ env.FEDORA }}
+
+      - name: Install build dependencies
+        run: bash ./.github/scripts/container/exec.sh -- bash ./.github/scripts/package/fedora.sh setup-builddeps
+
+      - name: Setup secureboot certificate
+        env:
+          SB_KEY: ${{ secrets.SURFACE_SB_KEY }}
+        run: |
+          [ -n "$SB_KEY" ] || { echo "::error::Secret SURFACE_SB_KEY fehlt"; exit 1; }
+          bash ./.github/scripts/container/exec.sh -e SB_KEY -- bash ./.github/scripts/package/fedora.sh setup-secureboot
+
+      - name: Build packages
+        run: bash ./.github/scripts/container/exec.sh -- bash ./.github/scripts/package/fedora.sh build-packages
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: sp7-camera-kernel-fedora-${{ env.FEDORA }}
+          path: pkg/fedora/kernel-surface/out/x86_64
+          if-no-files-found: error
